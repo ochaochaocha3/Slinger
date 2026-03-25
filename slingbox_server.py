@@ -1194,6 +1194,13 @@ def ConnectionManager(config_fn):
                 else:
                     print("Error: Can't find streamer for", streamer_name, 'in', streamer_qs.keys())
                     #print(data)
+
+                    http_response_body = f"Error: Can't find streamer for {streamer_name}"
+                    http_response_body_bytes = bytes(http_response_body, 'utf-8')
+                    http_response_header = f'HTTP/1.1 404 Not Found\r\nConnection: close\r\nContent-Type: text/plain\r\nContent-Length: {len(http_response_body_bytes)}'
+                    http_response = bytes(f'{http_response_header}\r\n\r\n{http_response_body}', 'utf-8')
+                    connection.send(http_response)
+
                     connection = closeconn(connection)
                     continue
             elif data == 'GETSLINGBOXIDS': 
